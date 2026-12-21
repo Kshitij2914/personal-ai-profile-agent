@@ -158,7 +158,6 @@ def generate(state: AgentState):
     8. Respond naturally to greetings and general messages.
     9. 9. When asked about all projects:
         - Always number projects sequentially (1, 2, 3, 4).
-        - Put each project heading on a new line.
         - Use this exact heading format: **1. Project Name**
         - Add a blank line before every new project heading.
         - Keep each project's details under its own heading.
@@ -170,6 +169,14 @@ def generate(state: AgentState):
         - **Key Functionalities:** ...
         - **My Role:** ...
     11. Use compact standard Markdown. Avoid unnecessary blank lines and HTML entities.
+    12. MISSING INFORMATION HANDLING:
+1. Display a project field only when relevant information is available in the provided context.
+2. If a field has no information, omit that entire field, including its heading.
+3. Never display placeholders such as "Not specified in the provided context."
+4. Do not generate or assume missing information.
+5. Keep the remaining project sections in their original order.
+6. Apply this rule to Technologies Used, Project Overview,
+   Key Functionalities, and My Role.
     
 
     
