@@ -8,6 +8,7 @@ function App() {
   const [messages, setMessages] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [threadId, setThreadId] = useState(() => crypto.randomUUID())
+  const [copiedIndex, setCopiedIndex] = useState(null)
 
   const messagesEndRef = useRef(null)
 
@@ -15,10 +16,42 @@ function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
+  const handleCopy = async (text, index) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedIndex(index)
+
+      setTimeout(() => {
+        setCopiedIndex(null)
+      }, 1500)
+    } catch (error) {
+      console.error('Copy failed:', error)
+    }
+  }
+
   const handleNewChat = () => {
     setMessages([])
     setQuestion('')
     setThreadId(crypto.randomUUID())
+  }
+
+  const getAIResponse = async (userQuestion) => {
+    const response = await fetch('http://127.0.0.1:8000/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        question: userQuestion,
+        thread_id: threadId
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to get AI response')
+    }
+
+    return await response.json()
   }
 
   const handleSend = async () => {
@@ -28,7 +61,12 @@ function App() {
 
     setMessages((prev) => [
       ...prev,
-      { text: userQuestion, sender: 'user' }
+      // { text: userQuestion, sender: 'user' }
+      {
+        text: userQuestion,
+        sender: 'user',
+        timestamp: new Date()
+      }
     ])
 
     setQuestion('')
@@ -47,11 +85,6 @@ function App() {
         })
       })
 
-      // // const data = await response.json()
-      // const data = await response.json()
-
-      // // Keep the typing animation visible for at least 700ms
-      // await new Promise((resolve) => setTimeout(resolve, 700))
       const data = await response.json()
 
       const simpleMessages = [
@@ -72,11 +105,16 @@ function App() {
 
       setMessages((prev) => [
         ...prev,
-        // { text: data.answer, sender: 'assistant' }
+        // {
+        //   text: data.answer,
+        //   sender: 'assistant',
+        //   source: data.source
+        // }
         {
           text: data.answer,
           sender: 'assistant',
-          source: data.source
+          source: data.source,
+          timestamp: new Date()
         }
       ])
 
@@ -97,50 +135,162 @@ function App() {
     <div className="app-container">
 
       <div className="sidebar">
+
+        {/* <div className="profile-section">
+          <img
+            src="/MyImage.jpeg"
+            alt="Profile"
+            className="profile-image"
+          />
+
+          <h2>Kshitij Sharma</h2>
+          <p className="profile-role">GenAI Engineer</p>
+        </div> */}
+        <div className="profile-section">
+  <img
+    src="/MyImage.jpeg"
+    alt="Profile"
+    className="profile-image"
+  />
+
+  <div className="profile-info">
+    <h2>Kshitij Sharma</h2>
+    <p className="profile-role">GenAI Engineer</p>
+  </div>
+</div>
+
+        <div className="sidebar-welcome">
+
+          <div className="desktop-description">
+            <h3>Hey there👋 </h3>
+
+            <p >
+               Welcome to my little corner of the digital world.
+              I'm passionate about exploring new technologies and
+              turning creative ideas into meaningful solutions.
+              Always learning, building, and growing along the way!
+            </p>
+          </div>
+
+          <p className="mobile-description">
+            Hey there, explore my world!
+          </p>
+        </div>
+
+        <div className="sidebar-bottom">
+          <button className="clear-chat" onClick={handleNewChat}>
+            🗑 Clear Chat
+          </button>
+        </div>
+
+      </div>
+
+      {/* <div className="sidebar">
         <h2>Personal AI Agent</h2>
         <button className="new-chat" onClick={handleNewChat}>
           + New Chat
         </button>
-      </div>
+      </div> */}
 
       <div className="chat-area">
 
-        {/* <h1>Welcome to Your Personal AI Agent</h1>
-        <p>
-          Ask me anything about my profile, skills, experience, and projects.
-        </p> */}
-
         <div className="messages">
-          <h1 className="welcome-message">Welcome to Your Personal AI Agent</h1>
+          <h1 className="welcome-message">Welcome to Personal AI Agent</h1>
           <p className="welcome-message">
-            Ask me anything about my profile, skills, experience, and projects.
+            Ask anything about my profile, skills, experience, and projects.
           </p>
+          {/* <div className="ai-orb-container">
+            <div
+              className="ai-orb"
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect()
+                const x = (e.clientX - rect.left) / rect.width
+                const y = (e.clientY - rect.top) / rect.height
+
+                e.currentTarget.style.setProperty('--rotateX', `${(0.5 - y) * 25}deg`)
+                e.currentTarget.style.setProperty('--rotateY', `${(x - 0.5) * 25}deg`)
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.setProperty('--rotateX', '0deg')
+                e.currentTarget.style.setProperty('--rotateY', '0deg')
+              }}
+            >
+              <div className="orb-core"></div>
+              <div className="orb-ring ring-one"></div>
+              <div className="orb-ring ring-two"></div>
+              <div className="orb-glow"></div>
+            </div>
+            <span className="orb-label">AI PROFILE ASSISTANT</span>
+          </div> */}
+          <div className="ai-orb-container">
+            <div className="orb-float">
+              <div
+                className="ai-orb"
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const x = (e.clientX - rect.left) / rect.width
+                  const y = (e.clientY - rect.top) / rect.height
+
+                  e.currentTarget.style.setProperty('--rotateX', `${(0.5 - y) * 25}deg`)
+                  e.currentTarget.style.setProperty('--rotateY', `${(x - 0.5) * 25}deg`)
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.setProperty('--rotateX', '0deg')
+                  e.currentTarget.style.setProperty('--rotateY', '0deg')
+                }}
+              >
+                <div className="orb-core"></div>
+                <div className="orb-ring ring-one"></div>
+                <div className="orb-ring ring-two"></div>
+                <div className="orb-glow"></div>
+              </div>
+            </div>
+
+            <span className="orb-label">AI PROFILE ASSISTANT</span>
+          </div>
           {messages.map((message, index) => (
             <div
               className={`message ${message.sender === 'user' ? 'user-message' : 'assistant-message'
                 }`}
               key={index}
             >
-              {/* {message.text} */}
-
               <div className="message-content">
                 {message.sender === 'assistant' ? (
-                  // <ReactMarkdown>{message.text}</ReactMarkdown>
+                  <>
+                    <ReactMarkdown>
+                      {message.text?.replace(/&#x20;/g, ' ').replace(/&nbsp;/g, ' ')}
+                    </ReactMarkdown>
+
+                    <button
+                      className="copy-button"
+                      onClick={() => handleCopy(message.text, index)}
+                      title="Copy response"
+                    >
+                      {copiedIndex === index ? '✓ Copied' : '📋 Copy'}
+                    </button>
+                  </>
+                ) : (
+                  message.text
+                )}
+              </div>
+              {message.timestamp && (
+                <div className="message-timestamp">
+                  {new Date(message.timestamp).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </div>
+              )}
+
+              {/* <div className="message-content">
+                {message.sender === 'assistant' ? (
                   <ReactMarkdown>
                     {message.text?.replace(/&#x20;/g, ' ').replace(/&nbsp;/g, ' ')}
                   </ReactMarkdown>
                 ) : (
                   message.text
                 )}
-              </div>
-
-              {/* <div>{message.text}</div>
-
-              {message.sender === 'assistant' && message.source?.length > 0 && (
-                <div className="message-sources">
-                  <small>Sources: {message.source.join(', ')}</small>
-                </div>
-              )} */}
+              </div> */}
             </div>
           ))}
 
