@@ -12,6 +12,10 @@ GROQ_MODEL = os.getenv(
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
-DATA_PATH = "data"
+# DATA_PATH = "data"
+# VECTORSTORE_PATH = "vectorstore"
 
-VECTORSTORE_PATH = "vectorstore"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATA_PATH = os.path.join(BASE_DIR, "data")
+VECTORSTORE_PATH = os.path.join(BASE_DIR, "vectorstore")
