@@ -1,0 +1,75 @@
+
+/* Global styles */
+:root {
+  font-family: Arial, sans-serif;
+  color: #202123;
+  background: #f7f8fa;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Headings */
+h1, h2, p {
+  margin-top: 0;
+}
+
+/* Input elements */
+input, button {
+  font-family: inherit;
+}
+
+input {
+  background: white;
+  color: #202123;
+}
+
+
+
+/* Markdown response formatting */
+.message-content {
+  line-height: 1.5;
+}
+
+.message-content ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.message-content ul {
+  margin: 2px 0;
+  padding-left: 20px;
+}
+
+.message-content li {
+  margin: 0;
+  padding: 0;
+}
+
+.message-content p {
+  margin: 0;
+}
+
+.message-content li > p {
+  display: inline;
+}
+
+.message-content strong {
+  font-weight: 700;
+}

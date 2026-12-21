@@ -1,0 +1,24 @@
+# Environment variables
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+resumevenv/
+
+# Frontend dependencies
+node_modules/
+frontend/node_modules/
+
+# Build files
+dist/
+build/
+
+# FAISS vector database
+vectorstore/
+
+# IDE and OS files
+.vscode/
+.DS_Store
