@@ -1,14 +1,18 @@
-from langchain_huggingface import HuggingFaceEmbeddings
+import os
+
+from langchain_huggingface import HuggingFaceEndpointEmbeddings
 from langchain_community.vectorstores import FAISS
 
 from config import VECTORSTORE_PATH, EMBEDDING_MODEL
 
-# load embedding model
-embeddings = HuggingFaceEmbeddings(
-    model_name=EMBEDDING_MODEL
+# Use HuggingFace hosted inference instead of loading the model locally
+embeddings = HuggingFaceEndpointEmbeddings(
+    model=EMBEDDING_MODEL,
+    task="feature-extraction",
+    huggingfacehub_api_token=os.getenv("HF_TOKEN")
 )
 
-# load existing FAISS database
+# Load existing FAISS database
 vectorstore = FAISS.load_local(
     VECTORSTORE_PATH,
     embeddings,
@@ -35,4 +39,3 @@ def retrieve_all_projects():
     ]
 
     return project_documents
-
