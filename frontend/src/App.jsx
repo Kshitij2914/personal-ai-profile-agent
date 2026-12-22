@@ -36,7 +36,7 @@ function App() {
   }
 
   const getAIResponse = async (userQuestion) => {
-    const response = await fetch('http://127.0.0.1:8000/chat', {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -74,7 +74,7 @@ function App() {
     setIsLoading(true)
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/chat', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
