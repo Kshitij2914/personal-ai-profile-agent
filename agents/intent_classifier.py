@@ -1,63 +1,77 @@
-
-from typing import Literal
-
-from langchain_groq import ChatGroq
-from pydantic import BaseModel, Field
-
-from config import GROQ_API_KEY, GROQ_MODEL
-
-
-class IntentResult(BaseModel):
-    intent: Literal[
-        "all_projects",
-        "project_details",
-        "skills",
-        "experience",
-        "education",
-        "achievements",
-        "availability",
-        "greeting",
-        "unknown",
-        "frontend"
-    ] = Field(description="The user's detected intent")
-
-
-llm = ChatGroq(
-    api_key=GROQ_API_KEY,
-    model=GROQ_MODEL,
-    temperature=0
-)
-
-intent_chain = llm.with_structured_output(
-    IntentResult,
-    method="json_schema"
-)
+import re
 
 
 def classify_intent(question: str) -> str:
-    
-    prompt = f"""
-Classify the user's question into exactly one intent.
+    q = question.lower().strip()
 
-Intent definitions:
-- all_projects: User asks to list or identify all projects.
-- project_details: User asks about a specific project or its details.
-- skills: User asks about technical or professional skills.
-- experience: User asks about work experience or responsibilities.
-- education: User asks about education or qualifications.
-- achievements: User asks about awards or accomplishments.
-- availability: User asks about joining date or notice period.
-- frontend: User asks about the frontend, UI, or design of their profile agent.
-- greeting: User sends a greeting or casual opening.
-- unknown: User asks something unrelated to the profile or project.
+    # Greeting
+    if re.search(r"^(hi|hello|hey|good morning|good afternoon|good evening)\b", q):
+        return "greeting"
 
-Understand different phrasings and synonyms.
-Do not classify unrelated general knowledge questions as profile questions.
+    # Unrelated questions
+    unrelated_keywords = [
+        "weather", "temperature", "news", "cricket",
+        "football", "stock market", "recipe", "capital of"
+    ]
 
-User question: {question}
-"""
+    if any(word in q for word in unrelated_keywords):
+        return "unknown"
 
+    # All projects
+    if any(phrase in q for phrase in [
+        "all projects", "list projects", "my projects",
+        "show projects", "projects have you"
+    ]):
+        return "all_projects"
 
-    result = intent_chain.invoke(prompt)
+    # Frontend
+    if any(word in q for word in [
+        "frontend", "front end", "user interface",
+        "ui design", "css", "react interface"
+    ]):
+        return "frontend"
 
-    return result.intent
+    # Project details
+    if any(word in q for word in [
+        "project", "rfp", "fraud detection",
+        "travel planning", "knowledge retrieval"
+    ]):
+        return "project_details"
+
+    # Skills
+    if any(word in q for word in [
+        "skills", "technologies", "programming languages",
+        "technical stack", "tools", "frameworks"
+    ]):
+        return "skills"
+
+    # Education
+    if any(word in q for word in [
+        "education", "qualification", "degree",
+        "college", "university", "gpa"
+    ]):
+        return "education"
+
+    # Achievements
+    if any(word in q for word in [
+        "achievement", "awards", "certificates",
+        "accomplishments"
+    ]):
+        return "achievements"
+
+    # Availability
+    if any(word in q for word in [
+        "availability", "notice period", "joining date",
+        "join", "last working day"
+    ]):
+        return "availability"
+
+    # Experience and compensation
+    if any(word in q for word in [
+        "experience", "responsibilities", "current role",
+        "work experience", "previous ctc", "current ctc",
+        "expected ctc", "salary", "lpa", "company"
+    ]):
+        return "experience"
+
+    return "unknown"

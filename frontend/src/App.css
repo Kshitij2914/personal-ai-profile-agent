@@ -771,7 +771,7 @@ p.welcome-message {
 @media (max-width: 768px) {
   .app-container {
     flex-direction: column;
-    height: 100dvh;
+    height: 100svh;
     overflow: hidden;
   }
 

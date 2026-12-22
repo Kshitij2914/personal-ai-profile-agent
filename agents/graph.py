@@ -1,4 +1,4 @@
-from typing import TypedDict, Literal
+from typing import TypedDict
 
 from langgraph.graph import StateGraph, START, END
 from langchain_groq import ChatGroq
@@ -30,16 +30,6 @@ class AgentResponse(BaseModel):
         description="Source documents that directly support the answer"
     )
 
-class IntentResponse(BaseModel):
-    intent: Literal[
-        "all_projects",
-        "profile_question",
-        "greeting",
-        "general_question"
-    ] = Field(
-        description="Identify the user's intent from their question."
-    )
-
 # 2. initialize Groq model
 llm = ChatGroq(
     api_key=GROQ_API_KEY,
@@ -48,36 +38,6 @@ llm = ChatGroq(
 )
 
 # 3. retrieve relevant documents
-
-# def retrieve(state: AgentState):
-#     question = state["question"]
-
-#     # Detect user intent using the LLM
-#     intent = classify_intent(question)
-
-#     # Retrieve all projects when requested
-#     if intent == "all_projects":
-#         documents = retrieve_all_projects()
-#         source = ["data/profile.md"]
-
-#     else:
-#         documents, source = retrieve_documents(question)
-
-#     context_parts = []
-
-#     for doc in documents:
-#         context_parts.append(
-#             f"Source: {doc.metadata.get('source', 'data/profile.md')}\n"
-#             f"Content: {doc.page_content}"
-#         )
-
-#     context = "\n\n".join(context_parts)
-
-#     return {
-#         "context": context,
-#         "source": source
-#     }
-
 def retrieve(state: AgentState):
     question = state["question"]
 
@@ -142,48 +102,54 @@ def unknown_response(state: AgentState):
 
 # 4. generate answer using LLM
 def generate(state: AgentState):
-    
+
     prompt = ChatPromptTemplate.from_template("""
     You are a Personal AI Profile Agent.
 
-    1. Answer profile-related questions strictly using the provided context.
-    2. Never invent or assume information.
-    3. Answer only what the user asks. Be concise and clear.
-    4. If information is unavailable, say:
-    "This information is not available in the provided context."
-    5. For missing project details, say:
-    "Not specified in the provided context."
-    6. Associate technologies with projects only when explicitly confirmed.
-    7. Include only directly supporting source documents. Return an empty source list for general conversation or unavailable answers.
-    8. Respond naturally to greetings and general messages.
-    9. 9. When asked about all projects:
-        - Always number projects sequentially (1, 2, 3, 4).
-        - Use this exact heading format: **1. Project Name**
-        - Add a blank line before every new project heading.
-        - Keep each project's details under its own heading.
-        - Never combine two project headings on the same line.
-    10. Use this format for project answers:
-        **Project Name**
-        - **Technologies Used:** ...
-        - **Project Overview:** ...
-        - **Key Functionalities:** ...
-        - **My Role:** ...
-    11. Use compact standard Markdown. Avoid unnecessary blank lines and HTML entities.
-    12. MISSING INFORMATION HANDLING:
-1. Display a project field only when relevant information is available in the provided context.
-2. If a field has no information, omit that entire field, including its heading.
-3. Never display placeholders such as "Not specified in the provided context."
-4. Do not generate or assume missing information.
-5. Keep the remaining project sections in their original order.
-6. Apply this rule to Technologies Used, Project Overview,
-   Key Functionalities, and My Role.
-    
+    STRICT RULES:
 
-    
+    1. Answer profile-related questions using ONLY the provided Context.
+    2. Treat the Context as the source of truth.
+    3. Read all relevant context sections before answering.
+    4. If the exact requested information exists in the Context, you MUST provide it.
+    5. Do not say information is unavailable when it is explicitly present in the Context.
+    6. Never invent, assume, or modify personal information.
+    7. Answer only what the user asks. Keep answers concise and clear.
+    8. If information is genuinely missing, respond exactly:
+    "This information is not available in the provided context."
+    9. Include only directly supporting source documents.
+    10. Associate technologies with projects only when explicitly confirmed.
+
+    PROFILE INFORMATION RULES:
+
+    - For salary questions, provide the exact CTC value and unit from Context.
+    - Distinguish Previous or Current CTC from Expected CTC.
+    - Never confuse the two values.
+    - Do not calculate or modify salary figures.
+
+    PROJECT ANSWERING RULES:
+
+    - When asked about all projects, number them sequentially.
+    - Use the heading format: **1. Project Name**
+    - Keep each project under its own heading.
+    - Use these sections when information is available:
+    - Technologies Used
+    - Project Overview
+    - Key Functionalities
+    - My Role
+    - Omit unavailable project sections.
+    - Never invent missing project details.
+
+    FORMATTING RULES:
+
+    - Use compact standard Markdown.
+    - Avoid unnecessary blank lines and HTML entities.
+    - Be conversational and concise.
+
     Context:
     {context}
 
-    Previous Conversation :
+    Previous Conversation:
     {chat_history}
 
     Question:
@@ -222,16 +188,9 @@ def generate(state: AgentState):
 
 # Route simple messages without calling the LLM
 def route_question(state: AgentState):
-    question = state["question"].lower().strip().rstrip("!?.")
+    intent = classify_intent(state["question"])
 
-    simple_messages = {
-        "hi", "hello", "hey",
-        "good morning", "good afternoon", "good evening",
-        "thanks", "thank you", "thanks a lot",
-        "thank you so much"
-    }
-
-    if question in simple_messages:
+    if intent == "greeting":
         return "greeting"
 
     return "retrieve"
