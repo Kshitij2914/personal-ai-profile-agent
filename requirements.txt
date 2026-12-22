@@ -5,9 +5,10 @@ langchain
 langchain-community
 langchain-core
 langchain-groq
-langchain-huggingface
+# langchain-huggingface
 langchain-text-splitters
 langgraph
 faiss-cpu
-huggingface-hub
+# huggingface-hub
 pypdf
+langchain-google-genai

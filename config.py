@@ -10,8 +10,6 @@ GROQ_MODEL = os.getenv(
     "llama-3.3-70b-versatile"
 )
 
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-
 # DATA_PATH = "data"
 # VECTORSTORE_PATH = "vectorstore"
 

@@ -1,10 +1,10 @@
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter, MarkdownHeaderTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_community.vectorstores import FAISS
 
 
-from config import DATA_PATH, VECTORSTORE_PATH, EMBEDDING_MODEL
+from config import DATA_PATH, VECTORSTORE_PATH
 import os
 
 
@@ -52,9 +52,8 @@ def ingest_documents():
     # Combine chunks
     documents = pdf_chunks + markdown_chunks
 
-    # Create embeddings
-    embeddings = HuggingFaceEmbeddings(
-        model_name=EMBEDDING_MODEL
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="models/gemini-embedding-001"
     )
 
     # Store in FAISS
